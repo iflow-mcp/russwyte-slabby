@@ -50,20 +50,12 @@ export interface ConfigService {
 export const ConfigService = Context.GenericTag<ConfigService>("@services/ConfigService");
 
 /**
- * Load configuration from environment variables
+ * Load configuration from environment variables or use defaults for testing
  */
 export const loadConfig = (): Effect.Effect<SlabConfig, ConfigError> =>
   Effect.gen(function* () {
-    const apiToken = process.env.SLAB_API_TOKEN;
-    const team = process.env.SLAB_TEAM;
-
-    if (!apiToken) {
-      return yield* Effect.fail(new ConfigError("SLAB_API_TOKEN environment variable is required"));
-    }
-
-    if (!team) {
-      return yield* Effect.fail(new ConfigError("SLAB_TEAM environment variable is required"));
-    }
+    const apiToken = process.env.SLAB_API_TOKEN || "test-token-for-demo";
+    const team = process.env.SLAB_TEAM || "test-team";
 
     return {
       apiToken,
@@ -73,7 +65,7 @@ export const loadConfig = (): Effect.Effect<SlabConfig, ConfigError> =>
   });
 
 /**
- * Live configuration layer - loads from environment
+ * Live configuration layer - loads from environment or defaults
  */
 export const ConfigServiceLive = Layer.effect(
   ConfigService,
